@@ -173,9 +173,12 @@ fieldset{border:0}
 .nm{font-size:21px;font-weight:750;line-height:1.2}
 .pr{font-size:18px;color:var(--ink-2);font-weight:500;margin:4px 0 8px}
 .qty{display:flex;align-items:center;gap:8px}
-.qb{width:56px;height:56px;border-radius:14px;border:2px solid var(--control);background:#fff;display:grid;place-items:center;flex:none}
+.qb{width:64px;height:64px;border-radius:14px;border:2px solid var(--control);background:#fff;display:grid;place-items:center;flex:none}
 .qb:hover{background:var(--surface-2)}
-.qv{width:76px;height:56px;border-radius:12px;border:2px solid var(--control);text-align:center;font-size:22px;font-weight:750;background:#fff}
+.qb svg{width:30px;height:30px}
+.qok{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:18px;font-weight:650;color:var(--ok);background:var(--ok-bg);border-radius:12px;padding:8px 12px;width:fit-content;max-width:100%}
+.voz-cfg{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.qv{width:88px;height:64px;border-radius:12px;border:2px solid var(--control);text-align:center;font-size:26px;font-weight:750;background:#fff}
 .qv:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--focus)}
 .qv[aria-invalid="true"]{border-color:var(--err);border-width:3px}
 .orow{display:flex;flex-direction:column;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -492,6 +495,9 @@ V.panel = () => {
       <button class="tile" data-go="${enCurso?"pedido":S.pedido.estado==="registrada"?"nueva":"productos"}"><span class="ti">${ic("bag",28)}</span><span><b>${enCurso?`Continuar venta ${ref(S.pedido.num)}`:"Nueva venta"}</b><span class="s">${enCurso?`${unidades()} unidades · ${soles(total())} · pendiente de cobro`:"Empieza un pedido de mostrador."}</span></span></button>
       <button class="tile" data-go="existencias"><span class="ti">${ic("box",28)}</span><span><b>Existencias</b><span class="s">${S.sesion.perfil==="administrador"?"Consulta y registra entradas de producto.":"Consulta las unidades disponibles."}</span></span></button>
     </div>
+    <section class="card flat" aria-labelledby="vz-t"><h2 id="vz-t" style="font-size:20px">Voz</h2>
+      <p class="s">Los avisos hablados dicen la cantidad, el subtotal y el total cada vez que cambian. «Escuchar esta pantalla» lee la vista completa.</p>
+      <div class="voz-cfg"><button class="btn sec sm auto" data-act="voz-toggle" aria-pressed="${PREF.avisos}">${ic("listen")}Avisos hablados: ${PREF.avisos?"activados":"desactivados"}</button></div></section>
     <section class="card flat" aria-labelledby="pr-t"><h2 id="pr-t" style="font-size:20px">Datos de práctica</h2>
       <p class="s">El prototipo guarda los cambios solo mientras la página está abierta. Reiniciar devuelve el pedido de ejemplo (10 panes franceses y 4 criollitos) y las existencias iniciales. «Criollitos agotados» simula el fin de la tanda del horno.</p>
       <div class="row"><button class="btn ter sm auto" data-act="reiniciar">${ic("refresh")}Reiniciar ejemplo</button>
@@ -513,6 +519,7 @@ V.productos = () => {
     <div class="grid2"><div class="stack">
       <h1 tabindex="-1">Elige los productos</h1>
       ${S.aviso?S.aviso:""}
+      ${!PREF.avisos && PREF.ventasTurno===0?`<div class="alert info" id="voz-rec">${ic("listen")}<div><span class="h">¿Prefieres oír la pantalla?</span>Pulsa «Escuchar esta pantalla», arriba del título. <button class="link" data-act="voz-on">Activar avisos hablados</button></div></div>`:""}
       <div class="alert info">${ic("bag")}<div>Hoy salen del horno pan francés y pan criollito. Desde <span class="nw">${soles(YAPA_DESDE)}</span> de compra se regala 1 pan de yapa.</div></div>
       <ul class="plist" style="list-style:none">${cards}</ul></div>
       <div class="sticky only-d" style="flex-direction:column;gap:16px">${resumen({acciones:`<button class="btn pri" data-go="pedido" ${S.pedido.items.size?"":"disabled aria-disabled=\"true\""}>Ver pedido ${ic("arrow")}</button>`})}</div>
@@ -529,7 +536,8 @@ V.pedido = () => {
         <div class="qty"><button class="qb" data-act="menos" data-id="${id}" aria-label="Quitar una unidad de ${p.nombre}">${ic("minus")}</button>
         <input class="qv" id="q-${id}" data-qty="${id}" inputmode="numeric" pattern="[0-9]*" value="${e?esc(e.valor):q}" ${e?`aria-invalid="true" aria-describedby="qe-${id}"`:""}>
         <button class="qb" data-act="mas" data-id="${id}" aria-label="Añadir una unidad de ${p.nombre}">${ic("plus")}</button></div>
-        ${e?`<div class="ferr" id="qe-${id}">${ic("alert")}<span>${esc(e.msg)}</span></div>`:""}</div>
+        ${e?`<div class="ferr" id="qe-${id}">${ic("alert")}<span>${esc(e.msg)}</span></div>`:""}
+        ${!e && S.ultimo && S.ultimo.id===id && S.ultimo.n===q?`<div class="qok" id="qok-${id}">${ic("check",20)}<span>Ahora: ${panesVoz(id,q)} · <span class="nw">${soles(p.precio*q)}</span></span></div>`:""}</div>
       <div style="text-align:right"><div class="s" style="font-size:16px">Subtotal</div><div class="sub-v" id="st-${id}">${soles(p.precio*q)}</div>
         <button class="link ink" style="font-size:17px" data-act="quitar" data-id="${id}">${ic("trash",20)}Quitar<span class="sr"> ${p.nombre}</span></button></div></div></div>`;
   }).join("");
@@ -636,7 +644,7 @@ const AYUDA = {
   acceso:["Ingresar al sistema",["Elige Trabajador o Administrador.","Escribe tu usuario; puedes pegar la contraseña o usar el gestor del navegador.","Usa Mostrar para comprobar lo que escribiste antes de ingresar."]],
   panel:["Inicio",["Nueva venta empieza un pedido de mostrador.","Si hay una venta pendiente, puedes continuarla.","Existencias muestra las unidades disponibles."]],
   productos:["Paso 1 · Productos",["Pulsa Añadir para sumar un producto al pedido.","Un pan sin existencias no se puede añadir; consulta su disponibilidad.","Desde S/ 10 de compra se regala 1 pan de yapa, francés o criollito.","Cuando termines, abre el pedido para revisar cantidades."]],
-  pedido:["Paso 1 · Cantidades",["Usa + y − o escribe la cantidad en unidades.","No se admite cero ni más de lo disponible; para retirar un producto usa Quitar.","El total cambia al instante y la venta aún no se registra."]],
+  pedido:["Paso 1 · Cantidades",["Usa + y − o escribe la cantidad en unidades.","Debajo de la cantidad aparece cómo quedó; con los avisos hablados, el sistema también lo dice.","No se admite cero ni más de lo disponible; para retirar un producto usa Quitar.","El total cambia al instante y la venta aún no se registra."]],
   revision:["Paso 2 · Revisión",["Comprueba productos, cantidades y total.","Si algo no coincide, pulsa Modificar cantidades.","La venta sigue pendiente hasta confirmar el cobro."]],
   cobro:["Paso 3 · Cobro en efectivo",["Escribe el dinero que te entregó el cliente. La yapa no se cobra.","Comprueba el vuelto antes de entregarlo.","Pulsa Confirmar venta solo cuando todo esté correcto."]],
   confirmacion:["Paso 4 · Confirmación",["La venta quedó registrada y las existencias se descontaron una sola vez.","Nueva venta empieza un pedido vacío y conserva tu perfil."]],
@@ -704,6 +712,14 @@ function detenerVoz(pintar=true){ if(VOZ.soportada) speechSynthesis.cancel(); VO
 function vozEspanol(){ const vs=speechSynthesis.getVoices(); const orden=["es-PE","es-419","es-US","es-MX","es-ES"];
   for(const l of orden){ const v=vs.find(x=>x.lang.replace("_","-").toLowerCase()===l.toLowerCase()); if(v) return v; }
   return vs.find(x=>x.lang.toLowerCase().startsWith("es")) || null; }
+function hablarCorto(t){ if(!PREF.avisos || !VOZ.soportada) return; speechSynthesis.cancel(); VOZ.hablando=false; pintarBoton();
+  const u=new SpeechSynthesisUtterance(t); u.lang="es-PE"; const voz=vozEspanol(); if(voz) u.voice=voz; u.rate=0.95; speechSynthesis.speak(u); }
+function presentarVoz(){
+  abrirDialogo(`<div class="sheet"><div class="hd"><div><div class="eyebrow">Lectura en voz alta</div><h2 id="dlg-t" style="margin-top:6px">Puedes escuchar cada pantalla</h2></div><button class="xbtn" data-act="cerrar" aria-label="Cerrar aviso">${ic("x")}</button></div>
+    <p>El botón <b>${ic("listen",20)} Escuchar esta pantalla</b>, arriba del título, lee en voz alta los productos, las cantidades, el total y el vuelto.</p>
+    <p>Con los <b>avisos hablados</b>, el sistema también dice la cantidad y el subtotal cada vez que los cambias. Puedes activarlos o quitarlos desde Inicio.</p>
+    <button class="btn pri" data-act="voz-on">${ic("listen")}Activar la voz y escuchar</button><button class="btn ter" data-act="cerrar">Ahora no</button></div>`, ".btn.pri");
+}
 function escuchar(){
   if(VOZ.hablando){ detenerVoz(); anunciar("Lectura detenida."); return; }
   if(!VOZ.soportada){
@@ -751,11 +767,12 @@ function render_(){
   $("#dockwrap").innerHTML = dock?`<div class="dock"><div style="flex:1"><div class="a">${unidades()} unidades</div><div class="b" aria-label="Total ${soles(total())}">${soles(total())}</div></div><button class="btn pri" data-go="pedido" ${S.pedido.items.size?"":"disabled"}>Ver pedido ${ic("arrow")}</button></div>`:"";
   $("#main").dataset.view=v;
   $("#main").innerHTML=`<div class="tools">${botonEscuchar()}</div>` + V[v]();
-  $("#foot").innerHTML=`<p class="practice">Prototipo con datos de práctica · sin conexión a ventas reales · no envía información a un servidor</p>`;
+  $("#foot").innerHTML=`<p class="practice">Prototipo v5 con datos de práctica · sin conexión a ventas reales · no envía información a un servidor</p>`;
 }
 
 /* ================= Acciones ================= */
-function nuevaVenta(){ S.pedido={num:S.siguiente++, items:new Map(), estado:"pendiente", recibido:"", errores:{}, cobroError:null, yapaDe:"frances"}; S.venta=null; }
+const PREF={avisos:false, presentada:false, ventasTurno:0};
+function nuevaVenta(){ S.pedido={num:S.siguiente++, items:new Map(), estado:"pendiente", recibido:"", errores:{}, cobroError:null, yapaDe:"frances"}; S.venta=null; S.ultimo=null; }
 function reiniciar(){ const ses=S.sesion; S=estadoInicial(); S.sesion=ses; S.ejemploCargado=true; S.vista="panel"; anunciar("Ejemplo reiniciado: pedido de 10 panes franceses y 4 criollitos; existencias iniciales."); render(); enfocarTitulo(); }
 function setCantidad(id, n, {desdeInput=false, valor=null}={}){
   const p=prod(id), st=S.stock[id];
@@ -767,10 +784,11 @@ function setCantidad(id, n, {desdeInput=false, valor=null}={}){
     S.pedido.errores[id]={valor:valor??String(n), msg:`Solo hay ${st} unidades disponibles de ${p.nombre.toLowerCase()}.`};
     render(); const i=$(`#q-${id}`); i&&i.focus(); alertar(S.pedido.errores[id].msg); return;
   }
-  delete S.pedido.errores[id]; S.pedido.items.set(id,n);
+  delete S.pedido.errores[id]; S.pedido.items.set(id,n); S.ultimo={id, n};
   const act=document.activeElement?.dataset?.act; render();
   const f = desdeInput? $(`#q-${id}`) : $(`[data-act="${act}"][data-id="${id}"]`); f&&f.focus();
   anunciar(`${p.nombre}: ${n} unidades. Subtotal ${soles(p.precio*n)}. Total ${soles(total())}.`);
+  hablarCorto(`${panesVoz(id,n)}. Subtotal: ${solesVoz(p.precio*n)}. Total: ${solesVoz(total())}.`);
 }
 function salir(forzar){
   if(!forzar && S.pedido.estado==="pendiente" && S.pedido.items.size){
@@ -793,7 +811,9 @@ document.addEventListener("click", e=>{
   const a=b.dataset.act, id=b.dataset.id; if(!a) return;
   if(a==="cerrar"){ cerrarDialogo(); return; }
   if(a==="voz"){ escuchar(); return; }
-  if(a==="add"){ if(S.stock[id]<=0) return; S.pedido.items.set(id,(S.pedido.items.get(id)||0)+1); delete S.pedido.errores[id]; render(); const f=$(`[data-act="add"]`)||$("#main h1"); const t=[...document.querySelectorAll('#main .plist li')][CATALOGO.findIndex(p=>p.id===id)]?.querySelector("button"); (t||f).focus(); anunciar(`${prod(id).nombre} añadido al pedido. ${unidades()} unidades, total ${soles(total())}.`); return; }
+  if(a==="voz-on"){ PREF.avisos=true; cerrarDialogo(); render(); escuchar(); anunciar("Avisos hablados activados."); return; }
+  if(a==="voz-toggle"){ PREF.avisos=!PREF.avisos; if(!PREF.avisos) detenerVoz(false); render(); $('[data-act="voz-toggle"]').focus(); anunciar(PREF.avisos?"Avisos hablados activados.":"Avisos hablados desactivados."); return; }
+  if(a==="add"){ if(S.stock[id]<=0) return; S.pedido.items.set(id,(S.pedido.items.get(id)||0)+1); delete S.pedido.errores[id]; render(); const f=$(`[data-act="add"]`)||$("#main h1"); const t=[...document.querySelectorAll('#main .plist li')][CATALOGO.findIndex(p=>p.id===id)]?.querySelector("button"); (t||f).focus(); anunciar(`${prod(id).nombre} añadido al pedido. ${unidades()} unidades, total ${soles(total())}.`); hablarCorto(`${prod(id).nombre} añadido. Total: ${solesVoz(total())}.`); return; }
   if(a==="disp"){ const p=prod(id);
     abrirDialogo(`<div class="sheet"><div class="hd"><div><div class="eyebrow">Disponibilidad</div><h2 id="dlg-t" style="margin-top:6px">${p.nombre} sin existencias</h2></div><button class="xbtn" data-act="cerrar" aria-label="Cerrar aviso">${ic("x")}</button></div>
       <div class="alert err">${ic("ban")}<div>No hay unidades disponibles. No se añadió al pedido.</div></div>
@@ -825,6 +845,7 @@ document.addEventListener("click", e=>{
     if(yid) S.stock[yid]-=1;
     S.pedido.estado="registrada"; S.pedido.cobroError=null;
     const h=new Date(); S.venta={num:S.pedido.num, items:[...S.pedido.items], yapa:yid, total:t, recibido:r, hora:h.toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})};
+    PREF.ventasTurno++;
     ir("confirmacion"); anunciar(`Venta ${ref(S.venta.num)} registrada. Vuelto ${soles(r-t)}.`); return; }
   if(a==="reiniciar"){ reiniciar(); return; }
   if(a==="agotar"){ if(S.pedido.estado==="registrada" || S.pedido.items.has("criollito")) nuevaVenta(); S.stock.criollito=0; S.pedido.items.set("frances", S.pedido.items.get("frances")||10);
@@ -861,7 +882,7 @@ document.addEventListener("submit", e=>{
     if(err){ S.acceso.error=err; S.acceso.msg=msg; render(); (err==="usuario"?$("#usr"):$("#pwd")).focus(); alertar("No pudimos ingresar. "+msg); return; }
     S.sesion={...usr, usuario:u}; S.acceso={usuario:"",error:null,mostrar:false};
     if(!S.ejemploCargado){ S.ejemploCargado=true; }
-    ir(S.pedido.estado==="registrada"?"confirmacion":"productos"); anunciar(`Sesión iniciada como ${usr.nombre}, perfil ${perfil}. Pedido ${ref(S.pedido.num)} en curso.`); return;
+    ir(S.pedido.estado==="registrada"?"confirmacion":"productos"); anunciar(`Sesión iniciada como ${usr.nombre}, perfil ${perfil}. Pedido ${ref(S.pedido.num)} en curso.`); if(!PREF.presentada){ PREF.presentada=true; presentarVoz(); } return;
   }
   if(f.dataset.entrada){
     const id=f.dataset.entrada, i=f.querySelector("input"), v=i.value.trim();
